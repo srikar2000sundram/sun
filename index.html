@@ -3,22 +3,23 @@
 <head>
 <meta charset="utf-8">
 <title>A sunflower made of "I love you"</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05030c">
 <meta name="description" content="A sunflower made of \"I love you\" in every language.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>🌻</text></svg>">
 <style>
-  html,body{margin:0;height:100%;background:#05030c;overflow:hidden;font-family:Georgia,'Times New Roman',serif}
-  canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;display:block;cursor:grab;touch-action:none}
+  html,body{margin:0;height:100%;background:#05030c;overflow:hidden;overscroll-behavior:none;font-family:Georgia,'Times New Roman',serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+  canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;display:block;cursor:grab;touch-action:none}
   canvas:active{cursor:grabbing}
   #cap{position:fixed;left:0;right:0;top:5%;text-align:center;color:#f6d98a;font-style:italic;
        font-size:clamp(18px,3.2vh,34px);letter-spacing:.02em;text-shadow:0 0 18px rgba(255,190,80,.35);pointer-events:none}
   #fade{position:fixed;left:0;right:0;bottom:0;height:26%;pointer-events:none;
         background:linear-gradient(to top,rgba(5,3,12,.92) 8%,rgba(5,3,12,0))}
-  #hero{position:fixed;left:0;right:0;bottom:4.5%;text-align:center;pointer-events:none;opacity:0;transition:opacity 2.4s}
-  #hero b{display:block;color:#ffd35a;font-size:clamp(40px,10.5vh,120px);font-style:italic;line-height:1;
+  #hero{position:fixed;left:0;right:0;bottom:calc(4.5% + env(safe-area-inset-bottom));text-align:center;pointer-events:none;opacity:0;transition:opacity 2.4s}
+  #hero b{display:block;color:#ffd35a;font-size:clamp(34px,min(10.5vh,16vw),120px);font-style:italic;line-height:1;
           text-shadow:0 0 30px rgba(255,170,40,.55),0 0 80px rgba(255,120,20,.35)}
-  #hero i{display:block;margin-top:.7vh;color:#ffe9b8;font-size:clamp(14px,2.6vh,28px);opacity:.9}
-  #hint{position:fixed;right:14px;bottom:10px;color:#8a7aa8;font:12px system-ui,sans-serif;pointer-events:none;opacity:.75}
+  #hero i{display:block;margin-top:.7vh;color:#ffe9b8;font-size:clamp(13px,min(2.6vh,4.4vw),28px);opacity:.9}
+  #hint{position:fixed;right:14px;bottom:calc(10px + env(safe-area-inset-bottom));color:#8a7aa8;font:12px system-ui,sans-serif;pointer-events:none;opacity:.75;transition:opacity 2s}
   #msg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;color:#f6d98a;font:18px system-ui,sans-serif;text-align:center;padding:24px}
   #start{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;cursor:pointer;
          color:#f6d98a;font-style:italic;font-size:clamp(20px,3.4vh,34px);text-shadow:0 0 22px rgba(255,190,80,.45);transition:opacity 1.2s;background:radial-gradient(ellipse at center,rgba(5,3,12,.25),rgba(5,3,12,.65))}
@@ -30,9 +31,12 @@
   #songmsg{font:12px system-ui,sans-serif;color:#e9dcb8;padding:6px 8px;background:rgba(5,3,12,.85)}
   #songmsg:empty{display:none}
   #songmsg a{color:#ffd35a}
-  #mute{position:fixed;right:14px;top:14px;z-index:6;display:none;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,211,90,.45);background:rgba(5,3,12,.55);color:#ffd35a;font-size:18px;cursor:pointer;backdrop-filter:blur(4px)}
+  #mute{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:6;display:none;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,211,90,.45);background:rgba(5,3,12,.55);color:#ffd35a;font-size:18px;cursor:pointer;backdrop-filter:blur(4px)}
   #mute:hover{background:rgba(40,20,60,.75)}
-  #songmsg{position:fixed;left:14px;bottom:14px;z-index:4;max-width:340px;border-radius:10px;line-height:1.4;opacity:0;transition:opacity 1.2s}
+  #zoomctl{position:fixed;right:max(14px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 52px);z-index:6;display:none;flex-direction:column;gap:8px}
+  #zoomctl button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,211,90,.45);background:rgba(5,3,12,.55);color:#ffd35a;font:300 24px/1 system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(4px);padding:0;touch-action:manipulation}
+  #zoomctl button:hover,#zoomctl button:active{background:rgba(40,20,60,.75)}
+  #songmsg{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:4;max-width:340px;border-radius:10px;line-height:1.4;opacity:0;transition:opacity 1.2s}
 </style>
 </head>
 <body>
@@ -40,9 +44,10 @@
 <div id="fade"></div>
 <div id="cap"></div>
 <div id="hero"><b>I love you</b><i>in every language</i></div>
-<div id="hint">drag to turn &nbsp;·&nbsp; wheel to zoom &nbsp;·&nbsp; shift+drag to move &nbsp;·&nbsp; double-click to reset &nbsp;·&nbsp; R to replay</div>
+<div id="hint">drag to turn &nbsp;·&nbsp; wheel or +/− to zoom &nbsp;·&nbsp; shift+drag to move &nbsp;·&nbsp; double-click to reset &nbsp;·&nbsp; R to replay</div>
 <div id="start"><b>♪</b><span>Click to begin</span></div>
 <div id="songmsg"></div>
+<div id="zoomctl"><button id="zin" title="Zoom in (+)" aria-label="Zoom in">+</button><button id="zout" title="Zoom out (-)" aria-label="Zoom out">&minus;</button></div>
 <button id="mute" data-m="0" title="Mute / unmute">🔊</button>
 <div id="msg">This page needs WebGL2 (any current Chrome, Edge, Firefox or Safari).<br>An older canvas version is in sunflower_words_canvas2d.html</div>
 
@@ -65,7 +70,7 @@ const WORDS = ["I love you","मुझे तुमसे प्यार है
   "Rakastan sinua","אני אוהב אותך"];
 WORDS[18]="আমি তোমাকে ভালোবাসি";
 const NWORD = WORDS.length;
-const FAMILY = "'Segoe UI','Nirmala UI','Noto Sans','Leelawadee UI','Malgun Gothic','Yu Gothic UI','Microsoft YaHei UI',system-ui,sans-serif";
+const FAMILY = "'Segoe UI','Nirmala UI','Noto Sans','Leelawadee UI','Malgun Gothic','Yu Gothic UI','Microsoft YaHei UI','Noto Sans Devanagari','Noto Sans Bengali','Noto Sans Tamil','Noto Sans Telugu','Noto Sans Thai','Noto Sans Hebrew','Noto Sans Arabic','Noto Sans CJK JP','Noto Sans CJK KR','Noto Sans SC','Apple SD Gothic Neo','PingFang SC','Hiragino Sans','Helvetica Neue',Arial,system-ui,sans-serif";
 
 const cv = document.getElementById("c");
 let gl = null;
@@ -112,7 +117,7 @@ const HEAD = `#version 300 es
 precision highp float; precision highp int;
 uniform mat4 uVP; uniform mat3 uModel; uniform vec3 uCam;
 uniform float uT, uTL, uS; uniform vec3 uFP; uniform mat3 uFR; uniform int uIdx;
-uniform vec3 uHead; uniform vec3 uStem;
+uniform vec3 uHead; uniform vec3 uStem; uniform float uWind;
 const float PI=3.14159265359;
 float ease(float x){x=clamp(x,0.,1.);return x*x*(3.-2.*x);}
 float hash(float n){return fract(sin(n*12.9898+78.233)*43758.5453);}
@@ -143,10 +148,10 @@ vec3 petalPos(float u,float v,out float al,out vec3 n0){
   float ds=u*lenE/10.;
   for(int i=0;i<10;i++){
     float s=(float(i)+0.5)/10.*u;
-    float a=a0-gB*0.62*s*s+gB*(0.13+0.05*sin(uT*0.7+gWob))*sin(2.6*s+gWob+0.9*uT)+(1.-gB)*0.5*s;
+    float a=a0-gB*0.62*s*s+gB*(0.13*(1.+2.4*uWind)+0.05*sin(uT*0.7+gWob))*sin(2.6*s+gWob+(0.9+1.6*uWind)*uT)+(1.-gB)*0.5*s;
     p+=ds*vec3(cp*cos(a),sp*cos(a),sin(a));
   }
-  al=a0-gB*0.62*u*u+gB*(0.13+0.05*sin(uT*0.7+gWob))*sin(2.6*u+gWob+0.9*uT)+(1.-gB)*0.5*u;
+  al=a0-gB*0.62*u*u+gB*(0.13*(1.+2.4*uWind)+0.05*sin(uT*0.7+gWob))*sin(2.6*u+gWob+(0.9+1.6*uWind)*uT)+(1.-gB)*0.5*u;
   float w=gWid*(0.14+0.86*pow(max(sin(PI*pow(max(u,1e-3),0.72)),0.),0.8))*(0.35+0.65*gB)*gPG;
   vec3 lat=vec3(-sp,cp,0.);
   n0=vec3(-cp*sin(al),-sp*sin(al),cos(al));
@@ -339,8 +344,12 @@ vec3 leafPos(float u,float v,out vec3 d){
 void main(){
   int li=gl_InstanceID; gLi=float(li);
   gU0=0.14+0.15*gLi;
-  gSide=((li%2)==1)?1.:-1.;
+  bool rightFlower=uHead.x>0.;
+  // the two lowest leaves sit on the shared trunk, so only the first flower grows them (no doubled leaves);
+  // the upper leaves grow on each flower's own branch and point outwards, so the two plants don't tangle
+  gSide = (li<2) ? (((li%2)==1)?1.:-1.) : (rightFlower?1.:-1.);
   gLg=ease((uTL-1.2-gLi*0.45)/2.6);
+  if(li<2 && rightFlower) gLg=0.;
   float sz=1.45-0.20*gLi;
   gLen=1.15*sz*gLg*1.3; gWid=0.27*sz*1.15;
   float u=aUV.x, v=aUV.y, e=0.012; vec3 d,d1,d2;
@@ -391,10 +400,16 @@ mat3 rot(vec3 a){ vec3 s=sin(a), c=cos(a);
   mat3 ry=mat3(c.y,0.,-s.y, 0.,1.,0., s.y,0.,c.y);
   mat3 rz=mat3(c.z,s.z,0., -s.z,c.z,0., 0.,0.,1.);
   return rz*ry*rx; }
+const float GT0=7., GD=6., GP=16.;      // breeze: first gust at 7 s, lasts 6 s, comes again every 16 s
+float windInt(float t){                  // integral of the gust strength over time
+  float q=(t-GT0)/GP; if(q<0.) return 0.;
+  float k=floor(q), s=clamp((q-k)*GP/GD,0.,1.);
+  return k*GD*0.5+GD*(s*0.5-sin(6.2831853*s)/12.566371);
+}
 void main(){
-  float fi=float(gl_InstanceID)+(uHeadP.x>0.?10.:0.);     // second flower gets different petals
+  float fi=float(gl_InstanceID)+(uHeadP.x>0.?18.:0.);     // second flower gets different petals
   float per=8.5+hash(fi*3.1)*4.;
-  float t0=8.5+float(gl_InstanceID)*0.85;
+  float t0=8.0+float(gl_InstanceID)*0.5;
   float q=(uT-t0)/per; float act=step(0.,q); float cyc=floor(max(q,0.)); float s=fract(max(q,0.));
   float seed=fi*17.+cyc*5.3;
   float ang=hash(seed)*6.2832, rr=1.3+hash(seed+1.)*1.0;
@@ -402,7 +417,8 @@ void main(){
   float sz=0.8+hash(seed+2.)*0.5;
   gLen=1.30*sz; gWid=0.36*sz; gC=0.25;
   float fall=s*s*0.6+s*0.4;
-  vec3 pos=start+vec3(1.1*sin(s*5.+seed)+(hash(seed+3.)-0.5)*1.6*s, -5.4*fall, 0.7*sin(s*3.7+seed*2.)+(hash(seed+4.)-0.5)*s);
+  float blow=windInt(uT)-windInt(t0+cyc*per);
+  vec3 pos=start+vec3(1.1*sin(s*5.+seed)+(hash(seed+3.)-0.5)*1.6*s+0.95*blow, -5.4*fall+0.12*blow, 0.7*sin(s*3.7+seed*2.)+(hash(seed+4.)-0.5)*s);
   vec3 a3=vec3(uT*(0.9+hash(seed+5.))+seed, uT*(0.7+hash(seed+6.))*0.8+seed*2., uT*(0.6+hash(seed+7.))+seed*3.);
   mat3 R=rot(a3);
   float vis=act*smoothstep(0.,0.05,s)*(1.-smoothstep(0.82,1.,s));
@@ -457,21 +473,21 @@ void main(){
 /* ---- drifting words (billboards) ---- */
 const DUST_VS = `#version 300 es
 precision highp float;
-uniform mat4 uVP; uniform mat3 uModel; uniform float uT, uDa; uniform vec4 uRect[26]; uniform float uAsp[26];
+uniform mat4 uVP; uniform mat3 uModel; uniform float uT, uDa, uWind; uniform vec4 uRect[26]; uniform float uAsp[26];
 out vec2 vUV; out vec4 vCol;
 float hash(float n){return fract(sin(n*12.9898+78.233)*43758.5453);}
 void main(){
   float i=float(gl_InstanceID);
-  float x=(hash(i*1.1)-0.5)*9.; float y0=hash(i*2.3)*12.-6.; float z=(hash(i*3.7)-0.5)*3.6-0.6;
-  float sp=0.12+hash(i*4.1)*0.30; int wi=int(hash(i*5.3)*26.); float tw=hash(i*6.7)*6.28; float sz=0.10+hash(i*7.1)*0.10;
-  float y=mod(y0+uT*sp+6.,12.)-6.; x+=0.18*sin(uT*0.6+tw);
+  float x=(hash(i*1.1)-0.5)*14.; float y0=hash(i*2.3)*12.-6.; float z=(hash(i*3.7)-0.5)*3.2-1.3;
+  float sp=0.12+hash(i*4.1)*0.30; int wi=int(hash(i*5.3)*26.); float tw=hash(i*6.7)*6.28; float sz=0.17+hash(i*7.1)*0.14;
+  float y=mod(y0+uT*sp+6.,12.)-6.; x+=0.18*sin(uT*0.6+tw)+uWind*(0.5+0.5*hash(i*9.7))*0.9;
   vec3 c=uModel*vec3(x,y,z);
   vec2 q=vec2(float(gl_VertexID&1)-0.5, float(gl_VertexID>>1)-0.5);
   vec3 p=c+vec3(q.x*sz*uAsp[wi], -q.y*sz, 0.);
   gl_Position=uVP*vec4(p,1.);
   vUV=mix(uRect[wi].xy,uRect[wi].zw,q+0.5);
   float tw2=0.5+0.5*sin(uT*1.7+tw);
-  float a=uDa*(0.10+0.34*tw2)*(1.-0.5*clamp(abs(y)/5.8,0.,1.));
+  float a=uDa*(0.36+0.44*tw2)*(1.-0.35*clamp(abs(y)/5.8,0.,1.));
   vCol=vec4(mix(vec3(1.0,0.94,0.70),vec3(1.0,0.78,0.45),hash(i*8.3)),a);
 }`;
 
@@ -646,7 +662,9 @@ const LAY  = new Float32Array([26,1.00,1.58,0.43,  26,0.96,1.36,0.39,  16,0.90,0
 const LAY2 = new Float32Array([0,0,0,0,  Math.PI/26,0.5,0.10,0.25,  0.20,1.0,0.20,0.45]);
 
 /* ------------------------------------------------------------------------------------------------ framebuffers */
-let W=1,H=1,PW=1,PH=1,DPR=1,QUAL=1, ms=null, sc=null, bl=null;
+const MOBILE=matchMedia("(pointer:coarse)").matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const QMIN=MOBILE?0.5:0.6;
+let W=1,H=1,PW=1,PH=1,DPR=1,QUAL=MOBILE?0.85:1, ms=null, sc=null, bl=null;
 function fbTex(w,h){
   const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
@@ -672,7 +690,7 @@ function buildTargets(){
   bl={A:fbTex(a,b),B:fbTex(a,b),C:fbTex(c2,d2),D:fbTex(c2,d2)};
 }
 function resize(){
-  DPR=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight;
+  DPR=Math.min(MOBILE?1.5:2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight;
   PW=Math.max(2,Math.round(W*DPR*QUAL)); PH=Math.max(2,Math.round(H*DPR*QUAL));
   cv.width=PW; cv.height=PH;
   buildTargets();
@@ -682,26 +700,42 @@ addEventListener("resize",()=>{ resize(); });
 /* ------------------------------------------------------------------------------------------------ camera / interaction */
 let yawDrag=0,pitchDrag=0,ZM=1,panX=0,panY=0, t0=performance.now(), spin=0, lastT=0, lastTouch=-99;
 const FOV=28*Math.PI/180, TAN=Math.tan(FOV/2);
-function baseDist(){ const asp=W/H; return Math.max(11.6/(2*TAN),(12.6/asp)/(2*TAN)); }
+function baseDist(){ const asp=W/H; return Math.max(11.6/(2*TAN),((asp<1?11.4:12.6)/asp)/(2*TAN)); }   // portrait phones: fit the width
 let drag=null;
-cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};lastTouch=performance.now();cv.setPointerCapture(e.pointerId)});
-cv.addEventListener("pointermove",e=>{ if(!drag) return;
-  const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag={x:e.clientX,y:e.clientY};
-  if(e.shiftKey||e.buttons===2){ const hh=baseDist()*TAN/ZM, hw=hh*W/H; panX-=dx/W*2*hw; panY+=dy/H*2*hh; return; }
-  yawDrag+=dx*0.006; pitchDrag=clamp(pitchDrag+dy*0.004,-0.55,0.75); lastTouch=performance.now();   // full 360 turn: no limit on yaw
+const pts=new Map(); let pinch0=0, pinchZ0=1, tapT=0, moved=0;
+function resetView(){ ZM=1; panX=0; panY=0; }
+function zoomAt(z1,cx,cy){ const z0=ZM; z1=clamp(z1,1,8);
+  const hh=baseDist()*TAN, hw=hh*W/H, nx=2*cx/W-1, ny=1-2*cy/H;
+  panX+=nx*hw*(1/z0-1/z1); panY+=ny*hh*(1/z0-1/z1); ZM=z1; if(ZM<1.02) resetView(); }
+function panBy(dx,dy){ const hh=baseDist()*TAN/ZM, hw=hh*W/H; panX-=dx/W*2*hw; panY+=dy/H*2*hh; }
+cv.addEventListener("pointerdown",e=>{ pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); drag=true; moved=0; lastTouch=performance.now(); try{ cv.setPointerCapture(e.pointerId); }catch(_){}
+  if(pts.size===2){ const [a,b]=[...pts.values()]; pinch0=Math.hypot(a.x-b.x,a.y-b.y); pinchZ0=ZM; } });
+cv.addEventListener("pointermove",e=>{ const p=pts.get(e.pointerId); if(!p) return;
+  const dx=e.clientX-p.x, dy=e.clientY-p.y; moved+=Math.abs(dx)+Math.abs(dy); lastTouch=performance.now();
+  if(pts.size>=2){                                        // two fingers: pinch to zoom, drag to move
+    const o=[...pts.values()], mx0=(o[0].x+o[1].x)/2, my0=(o[0].y+o[1].y)/2;
+    p.x=e.clientX; p.y=e.clientY;
+    const [a,b]=[...pts.values()], d=Math.hypot(a.x-b.x,a.y-b.y), mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+    if(pinch0>0) zoomAt(pinchZ0*d/pinch0,mx,my);
+    panBy(mx-mx0,my-my0); return; }
+  p.x=e.clientX; p.y=e.clientY;
+  if(e.shiftKey||e.buttons===2){ panBy(dx,dy); return; }
+  yawDrag+=dx*0.006; pitchDrag=clamp(pitchDrag+dy*0.004,-0.55,0.75);   // full 360 turn: no limit on yaw
 });
-cv.addEventListener("pointerup",()=>{drag=null;lastTouch=performance.now()});
-cv.addEventListener("pointercancel",()=>{drag=null});
-cv.addEventListener("lostpointercapture",()=>{drag=null});
+function endPointer(e){ const had=pts.delete(e.pointerId); if(!had) return; lastTouch=performance.now();
+  if(pts.size<2) pinch0=0; if(pts.size===0) drag=null;
+  if(e.type==="pointerup"&&moved<10){ const n=performance.now(); if(n-tapT<320){ resetView(); tapT=0; } else tapT=n; } }   // double-tap / double-click resets the view
+cv.addEventListener("pointerup",endPointer); cv.addEventListener("pointercancel",endPointer); cv.addEventListener("lostpointercapture",endPointer);
+let zAnim=0;
+function zoomStep(f){ const from=ZM, to=clamp(ZM*f,1,8), t1=performance.now(), d=260; cancelAnimationFrame(zAnim); lastTouch=performance.now();
+  const go=()=>{ const k=clamp((performance.now()-t1)/d,0,1), e=k*k*(3-2*k); zoomAt(from*Math.pow(to/from,e),W/2,H/2); if(k<1) zAnim=requestAnimationFrame(go); }; go(); }   // smooth zoom about the centre of the screen
+document.getElementById("zin").addEventListener("click",e=>{ e.stopPropagation(); zoomStep(1.5); });
+document.getElementById("zout").addEventListener("click",e=>{ e.stopPropagation(); zoomStep(1/1.5); });
+for(const id of ["zin","zout"]) document.getElementById(id).addEventListener("pointerdown",e=>e.stopPropagation());
+addEventListener("keydown",e=>{ if(!started) return; if(e.key==="+"||e.key==="="||e.key==="ArrowUp") zoomStep(1.4); else if(e.key==="-"||e.key==="_"||e.key==="ArrowDown") zoomStep(1/1.4); });
 cv.addEventListener("contextmenu",e=>e.preventDefault());
-cv.addEventListener("wheel",e=>{ e.preventDefault();
-  const z0=ZM, z1=clamp(ZM*Math.exp(-e.deltaY*0.0016),1,8);
-  const hh=baseDist()*TAN, hw=hh*W/H, nx=2*e.clientX/W-1, ny=1-2*e.clientY/H;
-  panX+=nx*hw*(1/z0-1/z1); panY+=ny*hh*(1/z0-1/z1); ZM=z1;
-  if(ZM<1.02){ZM=1;panX=0;panY=0}
-},{passive:false});
-cv.addEventListener("dblclick",()=>{ZM=1;panX=0;panY=0});
-addEventListener("keydown",e=>{ if(e.key==="r"||e.key==="R"){ if(started) playSong(); t0=performance.now(); yawDrag=0;pitchDrag=0;spin=0;ZM=1;panX=0;panY=0; }});
+cv.addEventListener("wheel",e=>{ e.preventDefault(); zoomAt(ZM*Math.exp(-e.deltaY*0.0016),e.clientX,e.clientY); },{passive:false});
+addEventListener("keydown",e=>{ if(e.key==="r"||e.key==="R"){ if(started) playSong(); t0=performance.now(); yawDrag=0;pitchDrag=0;spin=0;resetView(); }});
 
 /* ------------------------------------------------------------------------------------------------ the bee */
 const norm3=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l]};
@@ -715,7 +749,7 @@ function beeState(t,F){
   const p=orb(t), q=orb(t+0.06), vel=norm3([q[0]-p[0],q[1]-p[1],q[2]-p[2]]);
   const ph=(((t-T0+F.lph)%16)+16)%16;
   const L=t>T0? ease((ph-6.5)/1.5)*(1-ease((ph-11.5)/1.5)) : 0;      // every 16 s it lands on the seed head for a few seconds
-  const lp=mulv(R,[0.42*s,-0.30*s,0.20*s]), land=[F.ox+lp[0],F.oy+lp[1],F.oz+lp[2]];
+  const lp=mulv(R,[0.42*s,-0.30*s,0.20*s]), land=[F.ox+0.5*(F.w||0)+lp[0],F.oy+lp[1],F.oz+lp[2]];
   const fl=norm3(mulv(R,[-0.42,0.30,0])), nh=mulv(R,[0,0,1]);
   const pos=[p[0]*(1-L)+land[0]*L+7*F.bdir*entry, p[1]*(1-L)+land[1]*L+1.5*entry+0.05*Math.sin(9*t)*(1-L), p[2]*(1-L)+land[2]*L];
   const fwd=norm3([vel[0]*(1-L)+fl[0]*L, vel[1]*(1-L)+fl[1]*L, vel[2]*(1-L)+fl[2]*L]);
@@ -754,11 +788,15 @@ function setCommon(p,VP,Mod,cam,t){
   gl.uniformMatrix4fv(U(p,"uVP"),false,VP); gl.uniformMatrix3fv(U(p,"uModel"),false,Mod);
   gl.uniform3fv(U(p,"uCam"),cam); gl.uniform1f(U(p,"uT"),t);
 }
+const GUST={T0:7,D:6,P:16};            // first gentle breeze at 7 s, 6 s long, then every 16 s
+function windAt(t){ const q=(t-GUST.T0)/GUST.P; if(q<0) return 0; const ph=(q-Math.floor(q))*GUST.P/GUST.D; return ph<1?Math.pow(Math.sin(Math.PI*ph),2):0; }
+let WIND=0;
 function setFlower(p,F,i,t){
+  const hx=F.ox+0.5*(F.w||0);          // in a gust the whole stem bends and the head leans with it
   gl.uniform1f(U(p,"uTL"),(t-F.d)*1.2); gl.uniform1f(U(p,"uS"),F.s);
-  gl.uniform3f(U(p,"uFP"),F.ox,F.oy,F.oz); gl.uniformMatrix3fv(U(p,"uFR"),false,F.fr);
+  gl.uniform3f(U(p,"uFP"),hx,F.oy,F.oz); gl.uniform1f(U(p,"uWind"),F.w||0); gl.uniformMatrix3fv(U(p,"uFR"),false,F.fr);
   gl.uniform1i(U(p,"uIdx"),i);
-  gl.uniform3f(U(p,"uHead"),F.ox,F.oy-0.35*F.s,F.oz-1.0*F.s); gl.uniform3f(U(p,"uStem"),F.sw,F.ph,F.dirz);
+  gl.uniform3f(U(p,"uHead"),hx,F.oy-0.35*F.s,F.oz-1.0*F.s); gl.uniform3f(U(p,"uStem"),F.sw,F.ph,F.dirz);
 }
 function bindTex(unit,tex,p,name){ gl.activeTexture(gl.TEXTURE0+unit); gl.bindTexture(gl.TEXTURE_2D,tex); gl.uniform1i(U(p,name),unit); }
 function fsPass(prog,target,w,h){
@@ -783,7 +821,8 @@ function render(t){
   const hg=ease((t-2)/8);
   const F0=BUNCH[0];
   for(const F of BUNCH){      // the head nods and sways in the breeze
-    const face=F.face0+0.16*Math.sin(t*0.55+F.ph), tilt=F.tilt0+0.05*Math.sin(t*0.37+F.ph*2.);
+    F.w=windAt(t-0.4*BUNCH.indexOf(F)); WIND=Math.max(WIND*0, F.w);
+    const face=F.face0+0.16*Math.sin(t*0.55+F.ph)+0.20*F.w, tilt=F.tilt0+0.05*Math.sin(t*0.37+F.ph*2.)+0.14*F.w+0.04*F.w*Math.sin(t*5.+F.ph);
     F.Rrow=mul3(rotY(face),rotX(tilt)); F.fr.set(gl3(F.Rrow));
   }
   const cNdcX=0.5+0.5*(-eye[0])/(dist*TAN*asp), cNdcY=0.5+0.5*(0.5*(BUNCH[0].oy+BUNCH[1].oy)-eye[1])/(dist*TAN);
@@ -814,7 +853,7 @@ function render(t){
     gl.useProgram(P.fall); gl.uniformMatrix4fv(U(P.fall,"uVP"),false,VP); gl.uniformMatrix3fv(U(P.fall,"uModel"),false,Mod);
     gl.uniform1f(U(P.fall,"uT"),t); gl.uniform3fv(U(P.fall,"uCam"),eye);
     bindTex(0,rowTex,P.fall,"uAtlas"); gl.bindVertexArray(M.petal.vao);
-    for(const F of BUNCH){ gl.uniform3f(U(P.fall,"uHeadP"),F.ox,F.oy,F.oz); gl.drawElementsInstanced(gl.TRIANGLES,M.petal.count,gl.UNSIGNED_INT,0,10); }
+    for(const F of BUNCH){ gl.uniform3f(U(P.fall,"uHeadP"),F.ox,F.oy,F.oz); gl.drawElementsInstanced(gl.TRIANGLES,M.petal.count,gl.UNSIGNED_INT,0,18); }
   }
   const bees=BUNCH.map(F=>beeState(t,F));
   for(const b of bees) if(b.show) drawBee(b,VP,Mod,eye,t,false);
@@ -832,9 +871,9 @@ function render(t){
   gl.blendFunc(gl.ONE,gl.ONE);
   const da=ease((t-3)/3);
   gl.useProgram(P.dust); gl.uniformMatrix4fv(U(P.dust,"uVP"),false,VP); gl.uniformMatrix3fv(U(P.dust,"uModel"),false,Mod);
-  gl.uniform1f(U(P.dust,"uT"),t); gl.uniform1f(U(P.dust,"uDa"),da); bindTex(0,wordTex,P.dust,"uAtlas");
+  gl.uniform1f(U(P.dust,"uT"),t); gl.uniform1f(U(P.dust,"uWind"),windAt(t)); gl.uniform1f(U(P.dust,"uDa"),da); bindTex(0,wordTex,P.dust,"uAtlas");
   gl.uniform4fv(U(P.dust,"uRect"),RECT); gl.uniform1fv(U(P.dust,"uAsp"),ASP);
-  gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,46);
+  gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,64);
   gl.disable(gl.DEPTH_TEST);
   gl.useProgram(P.bokeh); gl.uniformMatrix4fv(U(P.bokeh,"uVP"),false,VP); gl.uniformMatrix3fv(U(P.bokeh,"uModel"),false,Mod);
   gl.uniform1f(U(P.bokeh,"uT"),t); gl.uniform1f(U(P.bokeh,"uRes"),PH); gl.uniform1f(U(P.bokeh,"uDa"),hg);
@@ -872,7 +911,7 @@ function loop(now){
   captions(t);
   const dt=now-last; last=now;                                   // automatic quality: if slow, lower the render resolution
   if(dt>46&&t>3){ slow++; } else { slow=Math.max(0,slow-1); }
-  if(slow>60&&QUAL>0.6){ QUAL=Math.max(0.6,QUAL-0.2); slow=0; resize(); }
+  if(slow>60&&QUAL>QMIN){ QUAL=Math.max(QMIN,QUAL-0.15); slow=0; resize(); }
   requestAnimationFrame(loop);
 }
 /* ------------------------------------------------------------------------------------------------ the song
@@ -907,10 +946,13 @@ function playSong(){
 }
 muteBtn.addEventListener("click",e=>{ e.stopPropagation(); const m=muteBtn.dataset.m!=="1"; muteBtn.dataset.m=m?"1":"0"; muteBtn.textContent=m?"🔇":"🔊"; if(audio) audio.muted=m; });
 const startEl=document.getElementById("start");
+if(MOBILE){ startEl.querySelector("span").textContent="Tap to begin"; document.getElementById("hint").innerHTML="drag to turn &nbsp;·&nbsp; pinch to zoom &nbsp;·&nbsp; double-tap to reset"; }
+document.addEventListener("visibilitychange",()=>{ if(!audio||!started) return; if(document.hidden) audio.pause(); else audio.play().catch(()=>{}); });
 function begin(){
   if(started) return; started=true; t0=performance.now();
   startEl.style.opacity=0; setTimeout(()=>startEl.style.display="none",1300);
-  muteBtn.style.display="block"; playSong();
+  muteBtn.style.display="block"; document.getElementById("zoomctl").style.display="flex"; playSong();
+  setTimeout(()=>{ document.getElementById("hint").style.opacity=0; },9000);      // the controls hint fades away
   setTimeout(()=>{ if(!audioOK) say('♪ No song file found. Add <b>song.mp3</b> next to this page — or <a target="_blank" rel="noopener" href="'+songURL+'">listen on YouTube (0:57)</a>.'); },2500);
 }
 startEl.addEventListener("click",begin);

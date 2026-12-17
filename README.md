@@ -3,8 +3,9 @@
 Two 3D sunflowers whose petals, leaves and stems are printed with "I love you" in 26 languages.
 Pure WebGL2 in a single `index.html` — no libraries, no build step.
 
-- Two bees (they land on the flowers now and then), falling petals, drifting words, slow 360° turntable
-- Drag to turn · wheel to zoom · shift+drag to move · double-click to reset · `R` to replay
+- Two bees (they land on the flowers now and then), falling petals, a gentle breeze every so often, drifting words, slow 360° turntable
+- Desktop: drag to turn · wheel or `+`/`-` to zoom · shift+drag to move · double-click to reset · `R` to replay
+- Phone: drag to turn · pinch to zoom · double-tap to reset · on-screen `+` / `−` zoom buttons
 
 ## Run it
 Open `index.html` in a current Chrome, Edge, Firefox or Safari (needs WebGL2), or host the folder on any static host (Netlify, Vercel, GitHub Pages).
