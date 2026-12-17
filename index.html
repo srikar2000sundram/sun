@@ -43,7 +43,7 @@
 <canvas id="c"></canvas>
 <div id="fade"></div>
 <div id="cap"></div>
-<div id="hero"><b>I love you</b><i>in every language</i></div>
+<div id="hero"><b>I love you,</b><i>Yours Shri</i></div>
 <div id="hint">drag to turn &nbsp;·&nbsp; wheel or +/− to zoom &nbsp;·&nbsp; shift+drag to move &nbsp;·&nbsp; double-click to reset &nbsp;·&nbsp; R to replay</div>
 <div id="start"><b>♪</b><span>Click to begin</span></div>
 <div id="songmsg"></div>
@@ -69,6 +69,12 @@ const WORDS = ["I love you","मुझे तुमसे प्यार है
   "காதலிக்கிறேன்","আমি তোமাকে ভালোবাসি","ప్రేమిస్తున్నాను","Nakupenda","Ik hou van je","Jag älskar dig","Kocham cię",
   "Rakastan sinua","אני אוהב אותך"];
 WORDS[18]="আমি তোমাকে ভালোবাসি";
+// only the drifting background words are addressed to Mansi - her name written in each language's own script (same order as WORDS)
+const MANSI = ["Mansi","मानसी","Mansi","Mansi","Mansi","Mansi","マンシ","曼西",
+  "만시","Манси","مانسي","Μάνσι","Mansi","Mansi","Mansi","Mansi","มานซี",
+  "மான்சி","মানসী","మాన్సీ","Mansi","Mansi","Mansi","Mansi",
+  "Mansi","מנסי"];
+const BGWORDS = WORDS.map((w,i)=>w+" "+MANSI[i]);
 const NWORD = WORDS.length;
 const FAMILY = "'Segoe UI','Nirmala UI','Noto Sans','Leelawadee UI','Malgun Gothic','Yu Gothic UI','Microsoft YaHei UI','Noto Sans Devanagari','Noto Sans Bengali','Noto Sans Tamil','Noto Sans Telugu','Noto Sans Thai','Noto Sans Hebrew','Noto Sans Arabic','Noto Sans CJK JP','Noto Sans CJK KR','Noto Sans SC','Apple SD Gothic Neo','PingFang SC','Hiragino Sans','Helvetica Neue',Arial,system-ui,sans-serif";
 
@@ -633,7 +639,7 @@ function buildRowAtlas(){
   return c;
 }
 /* word atlas: one cell per word, with tight UV rect + aspect */
-const RECT=new Float32Array(26*4), ASP=new Float32Array(26);
+const RECT=new Float32Array(26*4), ASP=new Float32Array(26), RECT2=new Float32Array(26*4), ASP2=new Float32Array(26);
 function buildWordAtlas(WL,RECT,ASP){
   const W=2048,H=1024,cw=512,chh=128,c=document.createElement("canvas"); c.width=W; c.height=H;
   const g=c.getContext("2d"); g.fillStyle="#fff"; g.textBaseline="middle"; g.textAlign="center";
@@ -650,6 +656,7 @@ function buildWordAtlas(WL,RECT,ASP){
 }
 const rowTex = makeTexture(buildRowAtlas());
 const wordTex = makeTexture(buildWordAtlas(WORDS,RECT,ASP));
+const bgTex = makeTexture(buildWordAtlas(BGWORDS,RECT2,ASP2));
 
 /* ------------------------------------------------------------------------------------------------ the flower */
 /* two sunflowers: each has its own position, size, lean, sway and bee (bdir = side the bee flies in from, bt = start delay, bph/lph = orbit / landing phase) */
@@ -871,8 +878,8 @@ function render(t){
   gl.blendFunc(gl.ONE,gl.ONE);
   const da=ease((t-3)/3);
   gl.useProgram(P.dust); gl.uniformMatrix4fv(U(P.dust,"uVP"),false,VP); gl.uniformMatrix3fv(U(P.dust,"uModel"),false,Mod);
-  gl.uniform1f(U(P.dust,"uT"),t); gl.uniform1f(U(P.dust,"uWind"),windAt(t)); gl.uniform1f(U(P.dust,"uDa"),da); bindTex(0,wordTex,P.dust,"uAtlas");
-  gl.uniform4fv(U(P.dust,"uRect"),RECT); gl.uniform1fv(U(P.dust,"uAsp"),ASP);
+  gl.uniform1f(U(P.dust,"uT"),t); gl.uniform1f(U(P.dust,"uWind"),windAt(t)); gl.uniform1f(U(P.dust,"uDa"),da); bindTex(0,bgTex,P.dust,"uAtlas");
+  gl.uniform4fv(U(P.dust,"uRect"),RECT2); gl.uniform1fv(U(P.dust,"uAsp"),ASP2);
   gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,64);
   gl.disable(gl.DEPTH_TEST);
   gl.useProgram(P.bokeh); gl.uniformMatrix4fv(U(P.bokeh,"uVP"),false,VP); gl.uniformMatrix3fv(U(P.bokeh,"uModel"),false,Mod);
